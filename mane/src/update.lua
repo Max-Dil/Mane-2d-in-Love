@@ -1,7 +1,7 @@
 --[[
 MIT License
 
-Copyright (c) 2024 Max-Dil
+Copyright (c) 2026 Max-Dil
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the 'Software'), to deal
@@ -29,7 +29,7 @@ m.groupUpdate = function(group, dt)
         if obj._type == 'newGroup' then
             obj.__x = obj.x
             obj.__y = obj.y
-            m.groupUpdate(obj)
+            m.groupUpdate(obj, dt)
         elseif obj.body then
             if obj.body:getType() == 'dynamic' then
                 local bodyX, bodyY, bodyAngle = obj.body:getX(), obj.body:getY(), obj.body:getAngle()
@@ -52,12 +52,12 @@ m.groupUpdate = function(group, dt)
             else
                 obj.body:setX(obj.x + obj.bodyOptions.offsetX + obj.group.__x)
                 obj.body:setY(obj.y + obj.bodyOptions.offsetY + obj.group.__y)
-                obj.body:setAngle(math.rad(obj.angle) + obj.group.angle)
+                obj.body:setAngle(math.rad(obj.angle + obj.group.angle))
             end
         elseif obj._type == 'newContainer' then
             obj.__x = obj.x - obj.width/2
             obj.__y = obj.y - obj.height/2
-            m.groupUpdate(obj)
+            m.groupUpdate(obj, dt)
         elseif obj._type == 'newParticle' then
             if obj.update then
                 obj.particle:update(dt)

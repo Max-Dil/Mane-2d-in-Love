@@ -1,7 +1,7 @@
 --[[
 MIT License
 
-Copyright (c) 2025 Max-Dil
+Copyright (c) 2026 Max-Dil
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -124,23 +124,24 @@ end
 
 function m.update(dt)
     for i = #running, 1, -1 do
-        local toRemove = false
-        if running[i].on then
-            running[i].time = running[i].time - (dt * 1000)
-            if running[i].time <= 0 then
-                running[i].listener(dt)
-                if running[i] then
-                    if running[i].rep == 1 then
-                        toRemove = true
+        local t = running[i]
+        if t and t.on then
+            t.time = t.time - (dt * 1000)
+            if t.time <= 0 then
+                t.listener(dt)
+                local idx
+                for j = #running, 1, -1 do
+                    if running[j] == t then idx = j break end
+                end
+                if idx then
+                    if t.rep == 1 then
+                        table.remove(running, idx)
                     else
-                        running[i].rep = running[i].rep - 1
-                        running[i].time = running[i]._time
+                        t.rep = t.rep - 1
+                        t.time = t._time
                     end
                 end
             end
-        end
-        if toRemove then
-            table.remove(running, i)
         end
     end
 end

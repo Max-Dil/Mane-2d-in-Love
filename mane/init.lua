@@ -4,7 +4,7 @@ function love.distance(x1, y1, x2, y2) local dx = x2 - x1 local dy = y2 - y1 ret
 --[[
 MIT License
 
-Copyright (c) 2025 Max-Dil
+Copyright (c) 2026 Max-Dil
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -35,6 +35,7 @@ _G.mane = {
     fonts = {},
 	sounds = {},
     fps = 1000,
+	maxDt = 0.1, -- upper bound for dt (seconds), protects physics after lags
 	core = {
 		inputField = {},
 		inputFieldFocus = nil,
@@ -139,6 +140,7 @@ function love.run()
 	love.timer.step()
 
 	local dt = 0
+	local nextFrame = love.timer.getTime()
 	return function()
 		if love.event then
 			love.event.pump()
@@ -152,7 +154,7 @@ function love.run()
 			end
 		end
 
-		dt = love.timer.step()
+		dt = math.min(love.timer.step(), mane.maxDt)
 
 		love.update(dt)
 
@@ -163,6 +165,12 @@ function love.run()
 
 		love.graphics.present()
 
-		love.timer.sleep(1/mane.fps)
+		nextFrame = nextFrame + 1 / mane.fps
+		local now = love.timer.getTime()
+		if nextFrame > now then
+			love.timer.sleep(nextFrame - now)
+		else
+			nextFrame = now
+		end
 	end
 end

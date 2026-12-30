@@ -1,7 +1,7 @@
 --[[
 MIT License
 
-Copyright (c) 2024 Max-Dil
+Copyright (c) 2026 Max-Dil
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -39,7 +39,7 @@ function m.remove(obj, listener)
             break
         end
     end
-    if #obj.events.touch == 0 then
+    if #obj.events.update == 0 then
         for i = #m.running, 1, -1 do
             if m.running[i] == obj then
                 table.remove(m.running, i)
@@ -54,9 +54,7 @@ m.update = function (dt)
         local obj = m.running[i]
         if not obj then
             table.remove(m.running, i)
-            return true
-        end
-        if obj.group.isVisible then
+        elseif obj.group.isVisible then
             for i2 = 1, #obj.events.update, 1 do
                 obj.events.update[i2](
                     {
